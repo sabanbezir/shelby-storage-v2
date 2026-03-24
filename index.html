@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>SHELBY STORAGE V2</title>
+    <style>
+        :root { --neon: #00f2ff; --bg: #0a0a0a; --card: #151515; }
+        body { background: var(--bg); color: white; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: var(--card); padding: 2rem; border-radius: 15px; border: 1px solid var(--neon); width: 350px; text-align: center; }
+        h1 { color: var(--neon); letter-spacing: 3px; }
+        .upload-area { border: 2px dashed #333; padding: 20px; cursor: pointer; margin-bottom: 20px; }
+        .btn { background: var(--neon); color: black; border: none; padding: 10px; width: 100%; cursor: pointer; font-weight: bold; }
+        #status { margin-top: 20px; color: #888; font-size: 0.8rem; word-break: break-all; }
+        a { color: var(--neon); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>SHELBY V2</h1>
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <p id="fileName">DOSYA SEÇ</p>
+            <input type="file" id="fileInput" onchange="document.getElementById('fileName').innerText = this.files[0].name">
+        </div>
+        <button class="btn" onclick="upload()">YÜKLE</button>
+        <div id="status">Hazır.</div>
+    </div>
+
+    <script>
+        async function upload() {
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput.files.length === 0) return alert("Dosya seç!");
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+            document.getElementById('status').innerText = "Yükleniyor...";
+            try {
+                const res = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                document.getElementById('status').innerHTML = 'Link: <a href="'+data.url+'" target="_blank">TIKLA İNDİR</a><br>' + data.url;
+            } catch (err) {
+                document.getElementById('status').innerText = "Hata!";
+            }
+        }
+    </script>
+</body>
+</html>
